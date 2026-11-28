@@ -1,0 +1,11 @@
+{
+  "name": "Javis Stock",
+  "short_name": "Javis",
+  "description": "기술적 분석 기반 자동매매 에이전트",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111317",
+  "theme_color": "#111317",
+  "lang": "ko",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

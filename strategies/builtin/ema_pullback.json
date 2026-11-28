@@ -1,0 +1,105 @@
+{
+  "id": "ema_pullback",
+  "name": "EMA 눌림목 매수",
+  "description": "EMA 정배열(단기 > 장기, 장기 EMA 상승) 상태에서 가격이 단기 EMA까지 눌렸다가 종가로 회복하면 매수. 장기 EMA 이탈 시 청산.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "추세",
+    "눌림목",
+    "EMA"
+  ],
+  "params": {
+    "fast": {
+      "default": 20,
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "type": "int",
+      "desc": "단기 EMA"
+    },
+    "slow": {
+      "default": 60,
+      "min": 40,
+      "max": 100,
+      "step": 20,
+      "type": "int",
+      "desc": "장기 EMA"
+    },
+    "trail": {
+      "default": 8,
+      "min": 5,
+      "max": 12,
+      "step": 1,
+      "type": "float",
+      "desc": "추적 손절(%)"
+    }
+  },
+  "indicators": [
+    {
+      "id": "ema_fast",
+      "type": "ema",
+      "params": {
+        "period": "$fast"
+      }
+    },
+    {
+      "id": "ema_slow",
+      "type": "ema",
+      "params": {
+        "period": "$slow"
+      }
+    },
+    {
+      "id": "rsi",
+      "type": "rsi",
+      "params": {
+        "period": 14
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "ema_fast",
+        "op": ">",
+        "right": "ema_slow"
+      },
+      {
+        "left": "ema_slow",
+        "op": "rising",
+        "bars": 5
+      },
+      {
+        "left": "low",
+        "op": "<=",
+        "right": "ema_fast"
+      },
+      {
+        "left": "close",
+        "op": ">",
+        "right": "ema_fast"
+      },
+      {
+        "left": "rsi",
+        "op": "<",
+        "right": 65
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "close",
+        "op": "<",
+        "right": "ema_slow"
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "trailing_stop_pct": "$trail"
+  }
+}

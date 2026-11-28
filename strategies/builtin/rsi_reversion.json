@@ -1,0 +1,91 @@
+{
+  "id": "rsi_reversion",
+  "name": "RSI 과매도 반등",
+  "description": "장기 상승 추세(종가 > 장기 이평) 안에서 단기 RSI가 과매도 구간까지 눌렸을 때 매수하고, RSI가 회복되면 청산하는 평균 회귀 전략.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "평균회귀",
+    "RSI"
+  ],
+  "params": {
+    "rsi_period": {
+      "default": 4,
+      "min": 2,
+      "max": 14,
+      "step": 2,
+      "type": "int",
+      "desc": "RSI 기간"
+    },
+    "oversold": {
+      "default": 25,
+      "min": 10,
+      "max": 35,
+      "step": 5,
+      "type": "int",
+      "desc": "과매도 기준"
+    },
+    "exit_level": {
+      "default": 60,
+      "min": 50,
+      "max": 75,
+      "step": 5,
+      "type": "int",
+      "desc": "청산 RSI 기준"
+    },
+    "trend": {
+      "default": 120,
+      "min": 60,
+      "max": 200,
+      "step": 20,
+      "type": "int",
+      "desc": "추세 필터 이평 기간"
+    }
+  },
+  "indicators": [
+    {
+      "id": "rsi",
+      "type": "rsi",
+      "params": {
+        "period": "$rsi_period"
+      }
+    },
+    {
+      "id": "ma_trend",
+      "type": "sma",
+      "params": {
+        "period": "$trend"
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "rsi",
+        "op": "<",
+        "right": "$oversold"
+      },
+      {
+        "left": "close",
+        "op": ">",
+        "right": "ma_trend"
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "rsi",
+        "op": ">",
+        "right": "$exit_level"
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "stop_loss_pct": 6,
+    "max_holding_bars": 10
+  }
+}

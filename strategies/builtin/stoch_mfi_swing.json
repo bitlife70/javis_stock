@@ -1,0 +1,113 @@
+{
+  "id": "stoch_mfi_swing",
+  "name": "스토캐스틱 + MFI 단기 스윙",
+  "description": "중기 상승 추세에서 스토캐스틱이 과매도권 골든크로스를 내고 MFI도 낮을 때 매수. 스토캐스틱 과매수 또는 익절/손절로 청산하는 단기 스윙.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1h",
+  "tags": [
+    "단기",
+    "모멘텀",
+    "스토캐스틱",
+    "MFI"
+  ],
+  "params": {
+    "k_max": {
+      "default": 30,
+      "min": 20,
+      "max": 40,
+      "step": 5,
+      "type": "int",
+      "desc": "진입 시 %K 상한"
+    },
+    "mfi_max": {
+      "default": 45,
+      "min": 30,
+      "max": 50,
+      "step": 5,
+      "type": "int",
+      "desc": "진입 시 MFI 상한"
+    },
+    "tp": {
+      "default": 4.0,
+      "min": 2.0,
+      "max": 6.0,
+      "step": 1.0,
+      "type": "float",
+      "desc": "익절(%)"
+    },
+    "sl": {
+      "default": 2.5,
+      "min": 1.5,
+      "max": 4.0,
+      "step": 0.5,
+      "type": "float",
+      "desc": "손절(%)"
+    }
+  },
+  "indicators": [
+    {
+      "id": "stoch",
+      "type": "stoch",
+      "params": {
+        "k": 14,
+        "smooth": 3,
+        "d": 3
+      }
+    },
+    {
+      "id": "mfi",
+      "type": "mfi",
+      "params": {
+        "period": 14
+      }
+    },
+    {
+      "id": "ema_trend",
+      "type": "ema",
+      "params": {
+        "period": 100
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "stoch.k",
+        "op": "crosses_above",
+        "right": "stoch.d"
+      },
+      {
+        "left": "stoch.k",
+        "op": "<",
+        "right": "$k_max"
+      },
+      {
+        "left": "mfi",
+        "op": "<",
+        "right": "$mfi_max"
+      },
+      {
+        "left": "close",
+        "op": ">",
+        "right": "ema_trend"
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "stoch.k",
+        "op": ">",
+        "right": 80
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "take_profit_pct": "$tp",
+    "stop_loss_pct": "$sl",
+    "max_holding_bars": 48
+  }
+}

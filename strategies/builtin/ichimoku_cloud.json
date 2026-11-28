@@ -1,0 +1,70 @@
+{
+  "id": "ichimoku_cloud",
+  "name": "일목균형표 구름 돌파",
+  "description": "전환선이 기준선을 상향 돌파하고 종가가 구름 위에 있을 때 매수. 종가가 기준선 아래로 내려오면 청산.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "추세",
+    "일목균형표"
+  ],
+  "params": {
+    "tenkan": {
+      "default": 9,
+      "min": 7,
+      "max": 12,
+      "step": 1,
+      "type": "int",
+      "desc": "전환선 기간"
+    },
+    "kijun": {
+      "default": 26,
+      "min": 20,
+      "max": 34,
+      "step": 2,
+      "type": "int",
+      "desc": "기준선 기간"
+    }
+  },
+  "indicators": [
+    {
+      "id": "ichi",
+      "type": "ichimoku",
+      "params": {
+        "tenkan": "$tenkan",
+        "kijun": "$kijun",
+        "senkou": 52
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "ichi.tenkan",
+        "op": "crosses_above",
+        "right": "ichi.kijun",
+        "within": 5
+      },
+      {
+        "left": "close",
+        "op": ">",
+        "right": "ichi.cloud_top"
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "close",
+        "op": "<",
+        "right": "ichi.kijun"
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "stop_loss_pct": 8
+  }
+}

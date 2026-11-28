@@ -1,0 +1,69 @@
+{
+  "id": "golden_cross",
+  "name": "이동평균 골든크로스",
+  "description": "단기 이동평균이 장기 이동평균을 상향 돌파하면 매수하고, 하향 돌파하면 청산하는 기본 추세 추종 전략.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "추세",
+    "이동평균"
+  ],
+  "params": {
+    "fast": {
+      "default": 20,
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "type": "int",
+      "desc": "단기 이동평균 기간"
+    },
+    "slow": {
+      "default": 60,
+      "min": 40,
+      "max": 120,
+      "step": 20,
+      "type": "int",
+      "desc": "장기 이동평균 기간"
+    }
+  },
+  "indicators": [
+    {
+      "id": "ma_fast",
+      "type": "sma",
+      "params": {
+        "period": "$fast"
+      }
+    },
+    {
+      "id": "ma_slow",
+      "type": "sma",
+      "params": {
+        "period": "$slow"
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "ma_fast",
+        "op": "crosses_above",
+        "right": "ma_slow"
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "ma_fast",
+        "op": "crosses_below",
+        "right": "ma_slow"
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "stop_loss_pct": 8
+  }
+}

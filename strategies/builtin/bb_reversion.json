@@ -1,0 +1,85 @@
+{
+  "id": "bb_reversion",
+  "name": "볼린저 하단 반등",
+  "description": "종가가 하단 밴드 아래로 내려갔다가 다시 밴드 안으로 복귀하고 RSI가 낮을 때 매수. 중심선에 닿으면 청산하는 평균 회귀 전략.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "평균회귀",
+    "볼린저",
+    "RSI"
+  ],
+  "params": {
+    "bb_period": {
+      "default": 20,
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "type": "int",
+      "desc": "볼린저 기간"
+    },
+    "bb_mult": {
+      "default": 2.0,
+      "min": 1.5,
+      "max": 2.5,
+      "step": 0.5,
+      "type": "float",
+      "desc": "표준편차 배수"
+    },
+    "rsi_max": {
+      "default": 45,
+      "min": 35,
+      "max": 50,
+      "step": 5,
+      "type": "int",
+      "desc": "진입 시 RSI 상한"
+    }
+  },
+  "indicators": [
+    {
+      "id": "bb",
+      "type": "bbands",
+      "params": {
+        "period": "$bb_period",
+        "mult": "$bb_mult"
+      }
+    },
+    {
+      "id": "rsi",
+      "type": "rsi",
+      "params": {
+        "period": 14
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "close",
+        "op": "crosses_above",
+        "right": "bb.lower"
+      },
+      {
+        "left": "rsi",
+        "op": "<",
+        "right": "$rsi_max"
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "close",
+        "op": ">=",
+        "right": "bb.middle"
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "stop_loss_pct": 5,
+    "max_holding_bars": 15
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "bb_squeeze_breakout",
+  "name": "볼린저 스퀴즈 돌파",
+  "description": "밴드 폭이 평소보다 좁아진(변동성 수축) 뒤 종가가 상단 밴드를 거래량과 함께 돌파하면 매수. 중심선 아래로 내려오면 청산.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "변동성",
+    "돌파",
+    "볼린저",
+    "거래량"
+  ],
+  "params": {
+    "bb_period": {
+      "default": 20,
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "type": "int",
+      "desc": "볼린저 기간"
+    },
+    "vol_mult": {
+      "default": 1.5,
+      "min": 1.0,
+      "max": 2.5,
+      "step": 0.5,
+      "type": "float",
+      "desc": "거래량 배수"
+    }
+  },
+  "indicators": [
+    {
+      "id": "bb",
+      "type": "bbands",
+      "params": {
+        "period": "$bb_period",
+        "mult": 2.0
+      }
+    },
+    {
+      "id": "bw_avg",
+      "type": "sma",
+      "params": {
+        "period": 50,
+        "source": "bb.bandwidth"
+      }
+    },
+    {
+      "id": "vr",
+      "type": "volume_ratio",
+      "params": {
+        "period": 20
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "bb.bandwidth",
+        "op": "<",
+        "right": "bw_avg",
+        "within": 5
+      },
+      {
+        "left": "close",
+        "op": "crosses_above",
+        "right": "bb.upper"
+      },
+      {
+        "left": "vr",
+        "op": ">",
+        "right": "$vol_mult"
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "close",
+        "op": "<",
+        "right": "bb.middle"
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "stop_loss_pct": 7
+  }
+}

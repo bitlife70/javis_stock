@@ -1,0 +1,103 @@
+{
+  "id": "macd_adx_trend",
+  "name": "MACD + ADX 추세 확인",
+  "description": "MACD가 시그널선을 상향 돌파하고 ADX로 추세 강도가 확인되며 가격이 중기 EMA 위에 있을 때 매수. MACD 데드크로스에 청산.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "추세",
+    "MACD",
+    "ADX"
+  ],
+  "params": {
+    "adx_min": {
+      "default": 20,
+      "min": 15,
+      "max": 30,
+      "step": 5,
+      "type": "int",
+      "desc": "최소 ADX"
+    },
+    "ema_period": {
+      "default": 60,
+      "min": 20,
+      "max": 100,
+      "step": 20,
+      "type": "int",
+      "desc": "추세 필터 EMA 기간"
+    },
+    "trail": {
+      "default": 10,
+      "min": 6,
+      "max": 14,
+      "step": 2,
+      "type": "float",
+      "desc": "추적 손절(%)"
+    }
+  },
+  "indicators": [
+    {
+      "id": "macd",
+      "type": "macd",
+      "params": {
+        "fast": 12,
+        "slow": 26,
+        "signal": 9
+      }
+    },
+    {
+      "id": "adx",
+      "type": "adx",
+      "params": {
+        "period": 14
+      }
+    },
+    {
+      "id": "ema_trend",
+      "type": "ema",
+      "params": {
+        "period": "$ema_period"
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "macd.macd",
+        "op": "crosses_above",
+        "right": "macd.signal",
+        "within": 3
+      },
+      {
+        "left": "adx.adx",
+        "op": ">",
+        "right": "$adx_min"
+      },
+      {
+        "left": "adx.plus_di",
+        "op": ">",
+        "right": "adx.minus_di"
+      },
+      {
+        "left": "close",
+        "op": ">",
+        "right": "ema_trend"
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "macd.macd",
+        "op": "crosses_below",
+        "right": "macd.signal"
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "trailing_stop_pct": "$trail"
+  }
+}

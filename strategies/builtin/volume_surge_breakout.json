@@ -1,0 +1,104 @@
+{
+  "id": "volume_surge_breakout",
+  "name": "거래량 급증 신고가 돌파",
+  "description": "거래량이 평소의 몇 배로 늘면서 종가가 직전 N봉 최고가를 넘고 OBV도 상승 추세일 때 매수. 단기 이평 이탈 또는 기간 만료 시 청산.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "거래량",
+    "돌파",
+    "OBV"
+  ],
+  "params": {
+    "lookback": {
+      "default": 20,
+      "min": 10,
+      "max": 60,
+      "step": 10,
+      "type": "int",
+      "desc": "신고가 기준 기간"
+    },
+    "vol_mult": {
+      "default": 2.0,
+      "min": 1.5,
+      "max": 3.0,
+      "step": 0.5,
+      "type": "float",
+      "desc": "거래량 배수"
+    }
+  },
+  "indicators": [
+    {
+      "id": "vr",
+      "type": "volume_ratio",
+      "params": {
+        "period": 20
+      }
+    },
+    {
+      "id": "hh",
+      "type": "highest",
+      "params": {
+        "period": "$lookback",
+        "source": "high"
+      }
+    },
+    {
+      "id": "obv",
+      "type": "obv"
+    },
+    {
+      "id": "obv_ma",
+      "type": "sma",
+      "params": {
+        "period": 20,
+        "source": "obv"
+      }
+    },
+    {
+      "id": "ma_exit",
+      "type": "sma",
+      "params": {
+        "period": 10
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "vr",
+        "op": ">",
+        "right": "$vol_mult"
+      },
+      {
+        "left": "close",
+        "op": ">",
+        "right": {
+          "ref": "hh",
+          "offset": 1
+        }
+      },
+      {
+        "left": "obv",
+        "op": ">",
+        "right": "obv_ma"
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "close",
+        "op": "<",
+        "right": "ma_exit"
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "stop_loss_pct": 7,
+    "max_holding_bars": 15
+  }
+}

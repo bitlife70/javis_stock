@@ -1,0 +1,63 @@
+{
+  "id": "supertrend_follow",
+  "name": "슈퍼트렌드 추종",
+  "description": "슈퍼트렌드가 상승 전환하면 매수하고 하락 전환하면 청산. ATR 기반이라 변동성에 맞춰 손절선이 따라 올라간다.",
+  "author": "builtin",
+  "market": "any",
+  "timeframe": "1d",
+  "tags": [
+    "추세",
+    "ATR"
+  ],
+  "params": {
+    "st_period": {
+      "default": 10,
+      "min": 7,
+      "max": 21,
+      "step": 7,
+      "type": "int",
+      "desc": "ATR 기간"
+    },
+    "st_mult": {
+      "default": 3.0,
+      "min": 2.0,
+      "max": 4.0,
+      "step": 0.5,
+      "type": "float",
+      "desc": "ATR 배수"
+    }
+  },
+  "indicators": [
+    {
+      "id": "st",
+      "type": "supertrend",
+      "params": {
+        "period": "$st_period",
+        "mult": "$st_mult"
+      }
+    }
+  ],
+  "entry": {
+    "all": [
+      {
+        "left": "st.direction",
+        "op": "crosses_above",
+        "right": 0
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      {
+        "left": "st.direction",
+        "op": "<",
+        "right": 0
+      }
+    ]
+  },
+  "risk": {
+    "position_size_pct": 20,
+    "max_positions": 5,
+    "stop_loss_pct": 10
+  }
+}
